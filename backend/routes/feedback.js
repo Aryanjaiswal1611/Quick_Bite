@@ -86,16 +86,6 @@ router.post(
       await food.save();
     }
 
-    if (order.delivery_partner_id) {
-      const partner = await DeliveryPartner.findById(order.delivery_partner_id);
-      if (partner) {
-        const totalRating = partner.averageRating * partner.ratingCount + Number(rating);
-        partner.ratingCount += 1;
-        partner.averageRating = Number((totalRating / partner.ratingCount).toFixed(1));
-        await partner.save();
-      }
-    }
-
     return res.status(201).json({
       success: true,
       message: 'Feedback submitted successfully.',
