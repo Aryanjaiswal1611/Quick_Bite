@@ -154,6 +154,7 @@ export const restaurantApi = {
   updateStatus: (id, status) => api.post(`/restaurant/orders/${id}/status`, { status }),
   assignPartner: (id, partnerId) => api.post(`/restaurant/orders/${id}/assign`, { partnerId }),
   toggleStatus: (isActive) => api.patch('/restaurant/status', { isActive }),
+  updateLocation: (latitude, longitude) => api.patch('/restaurant/location', { latitude, longitude }),
   getPartners: () => api.get('/restaurant/delivery-partners')
 }
 
