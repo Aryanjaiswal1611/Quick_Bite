@@ -321,12 +321,12 @@ router.post(
   ...requireUser,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
-    const { rating } = req.body;
+    const ratingValue = Number(req.body.rating);
 
-    if (!rating || rating < 1 || rating > 5) {
+    if (!Number.isInteger(ratingValue) || ratingValue < 1 || ratingValue > 5) {
       return res.status(400).json({
         success: false,
-        message: 'Valid rating between 1 and 5 is required.',
+        message: 'Valid whole-number rating between 1 and 5 is required.',
       });
     }
 
@@ -336,6 +336,10 @@ router.post(
         success: false,
         message: 'Can only rate delivered orders.',
       });
+    }
+
+    if (order.deliveryRating != null) {
+      return res.status(400).json({ success: false, message: 'This order has already been rated for delivery.' });
     }
 
     const partnerId = order.delivery_partner_id;
@@ -351,10 +355,21 @@ router.post(
       return res.status(404).json({ success: false, message: 'Delivery partner not found.' });
     }
 
-    const oldAvg = partner.averageRating || 0;
-    const oldCount = partner.ratingCount || 0;
+    // Atomically claim this order's single delivery rating before updating the
+    // partner aggregate, preventing repeated clicks from inflating the count.
+    const ratedOrder = await Order.findOneAndUpdate(
+      { _id: id, userId: req.user.id, orderStatus: 'Delivered', deliveryRating: null },
+      { $set: { deliveryRating: ratingValue } },
+      { new: true }
+    );
+    if (!ratedOrder) {
+      return res.status(400).json({ success: false, message: 'This order has already been rated for delivery.' });
+    }
+
+    const oldAvg = Number(partner.averageRating || 0);
+    const oldCount = Number(partner.ratingCount || 0);
     const newCount = oldCount + 1;
-    const newAvg = (oldAvg * oldCount + Number(rating)) / newCount;
+    const newAvg = (oldAvg * oldCount + ratingValue) / newCount;
 
     partner.ratingCount = newCount;
     partner.averageRating = Number(newAvg.toFixed(1));
