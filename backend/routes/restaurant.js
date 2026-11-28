@@ -92,6 +92,8 @@ router.post(
         branchName: restaurant.branchName,
         email: restaurant.email,
         isActive: restaurant.isActive,
+        latitude: restaurant.latitude,
+        longitude: restaurant.longitude,
       },
     });
   })
@@ -120,6 +122,8 @@ router.get(
         branchName: restaurant.branchName,
         email: restaurant.email,
         isActive: restaurant.isActive,
+        latitude: restaurant.latitude,
+        longitude: restaurant.longitude,
       },
     });
   })
