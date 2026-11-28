@@ -9,6 +9,16 @@ const Restaurant = require('../models/Restaurant');
 const { verifyToken, requireUser, requireAdmin } = require('../middleware/auth');
 const { asyncHandler } = require('../utils/response');
 
+const DELIVERY_RADIUS_KM = 10;
+function distanceInKm(lat1, lon1, lat2, lon2) {
+  const toRadians = (degrees) => (degrees * Math.PI) / 180;
+  const dLat = toRadians(lat2 - lat1);
+  const dLon = toRadians(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 // ── POST /api/orders/place ──────────────────────────────────────────────────
 router.post(
   '/place',
@@ -19,6 +29,8 @@ router.post(
       delivery_name,
       delivery_phone,
       delivery_address,
+      deliveryLatitude,
+      deliveryLongitude,
       payment_method,
       upiId,
       cardNumber,
@@ -84,6 +96,34 @@ router.post(
       });
     }
 
+    const restaurantLatitude = Number(restaurant.latitude);
+    const restaurantLongitude = Number(restaurant.longitude);
+    const customerLatitude = Number(deliveryLatitude);
+    const customerLongitude = Number(deliveryLongitude);
+
+    if (restaurant.latitude == null || restaurant.longitude == null ||
+        deliveryLatitude == null || deliveryLatitude === '' ||
+        deliveryLongitude == null || deliveryLongitude === '' ||
+        !Number.isFinite(restaurantLatitude) || restaurantLatitude < -90 || restaurantLatitude > 90 ||
+        !Number.isFinite(restaurantLongitude) || restaurantLongitude < -180 || restaurantLongitude > 180 ||
+        !Number.isFinite(customerLatitude) || customerLatitude < -90 || customerLatitude > 90 ||
+        !Number.isFinite(customerLongitude) || customerLongitude < -180 || customerLongitude > 180) {
+      return res.status(400).json({
+        success: false,
+        message: 'Delivery location is required. Ask the restaurant to set its location and provide your delivery coordinates.',
+      });
+    }
+
+    const deliveryDistance = distanceInKm(
+      restaurantLatitude, restaurantLongitude, customerLatitude, customerLongitude
+    );
+    if (deliveryDistance > DELIVERY_RADIUS_KM) {
+      return res.status(400).json({
+        success: false,
+        message: `Sorry, delivery is available only within ${DELIVERY_RADIUS_KM} km of this restaurant. Your location is ${deliveryDistance.toFixed(1)} km away.`,
+      });
+    }
+
     const items = cartItems.map((ci) => ({
       food_id: ci.food_id._id,
       food_name: ci.food_id.food_name,
@@ -109,6 +149,10 @@ router.post(
       delivery_name,
       delivery_phone,
       delivery_address,
+      deliveryCoordinates: {
+        latitude: customerLatitude,
+        longitude: customerLongitude,
+      },
       payment_method: methodLabel,
       paymentDetails: {
         upiId: upiId || '',
