@@ -74,6 +74,12 @@ const orderSchema = new mongoose.Schema({
         ref: 'Feedback',
         default: null
     },
+    deliveryRating: {
+        type: Number,
+        min: 1,
+        max: 5,
+        default: null
+    },
     verificationCode: {
         type: String,
         required: true
