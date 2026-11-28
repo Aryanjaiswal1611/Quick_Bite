@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { dishesApi } from '../../services/api'
 import { useRestaurantAuth } from '../../context/RestaurantAuthContext'
 import { useToast } from '../../context/ToastContext'
+import { resolveImageUrl } from '../../utils/imageUrl'
 
 export default function RestaurantMenu() {
   const { showToast } = useToast()
@@ -193,7 +194,7 @@ export default function RestaurantMenu() {
                       >
                         <div className="dish-image">
                           {dish.image ? (
-                            <img src={dish.image} alt={dish.food_name} />
+                            <img src={resolveImageUrl(dish.image)} alt={dish.food_name} />
                           ) : (
                             <div className="dish-placeholder">
                               <i className="fas fa-utensils"></i>
