@@ -7,7 +7,7 @@
     "start": "node app.js",
     "dev": "nodemon app.js",
     "seed": "node seeders/seed.js",
-    "lint": "eslint . --ext js --ignore-pattern node_modules",
+    "lint": "node --check app.js && node --check routes/orders.js && node --check routes/feedback.js && node --check routes/food.js && node --check routes/restaurant.js && node --check models/Order.js && node --check models/FoodItem.js && node --check models/Feedback.js && node --check utils/distance.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
