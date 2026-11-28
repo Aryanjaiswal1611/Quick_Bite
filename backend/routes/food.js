@@ -38,9 +38,15 @@ router.get(
 router.get(
   '/recommended',
   asyncHandler(async (_req, res) => {
-    const foods = await FoodItem.find({ availability: true })
+    // Only promote dishes with customer feedback and an average rating of 3+
+    // so popularity alone cannot recommend a poorly rated item.
+    const foods = await FoodItem.find({
+      availability: true,
+      ratingCount: { $gt: 0 },
+      averageRating: { $gte: 3 },
+    })
       .populate('restaurantId', 'restaurantName branchName isLoggedIn isActive')
-      .sort({ orderCount: -1 })
+      .sort({ averageRating: -1, orderCount: -1 })
       .limit(4);
     return res.json({ success: true, foods });
   })
