@@ -172,6 +172,11 @@ ul { list-style: none; }
 .order-id { font-weight: 700; color: var(--primary); font-size: 1rem; }
 .order-items { margin: 12px 0; }
 .order-item { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.875rem; border-bottom: 1px dashed var(--border); }
+.order-item-description { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.order-item-description > span { overflow-wrap: anywhere; }
+.order-item-photo { width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: 8px; background: var(--bg-muted, #f3f4f6); }
+.order-item-photo-placeholder { display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+
 .order-item:last-child { border-bottom: none; }
 .order-total { font-size: 1rem; margin: 12px 0; padding-top: 12px; border-top: 1px solid var(--border); }
 .order-actions { display: flex; gap: 10px; margin-top: 16px; }
