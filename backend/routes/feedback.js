@@ -3,7 +3,6 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const Feedback = require('../models/Feedback');
 const Order = require('../models/Order');
-const DeliveryPartner = require('../models/DeliveryPartner');
 const FoodItem = require('../models/FoodItem');
 const { requireUser } = require('../middleware/auth');
 const { asyncHandler } = require('../utils/response');
