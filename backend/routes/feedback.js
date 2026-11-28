@@ -12,15 +12,16 @@ router.post(
   '/submit',
   ...requireUser,
   asyncHandler(async (req, res) => {
-    const { orderId, rating, comment, foodRatings = [] } = req.body;
+    const { orderId, comment, foodRatings = [] } = req.body;
+    const ratingValue = Number(req.body.rating);
 
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
       return res.status(400).json({ success: false, message: 'Invalid order ID.' });
     }
-    if (!rating || rating < 1 || rating > 5) {
+    if (!Number.isInteger(ratingValue) || ratingValue < 1 || ratingValue > 5) {
       return res.status(400).json({
         success: false,
-        message: 'Rating between 1 and 5 is required.',
+        message: 'A whole-number rating between 1 and 5 is required.',
       });
     }
 
@@ -65,7 +66,7 @@ router.post(
       userId: req.user.id,
       restaurantId: order.restaurantId,
       deliveryPartnerId: order.delivery_partner_id,
-      rating,
+      rating: ratingValue,
       comment: comment?.trim() || '',
       foodRatings,
     });
