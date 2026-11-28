@@ -135,6 +135,31 @@ router.post(
   })
 );
 
+// ── PATCH /api/restaurant/location ──────────────────────────────────────────
+router.patch(
+  '/location',
+  ...requireRestaurant,
+  asyncHandler(async (req, res) => {
+    const latitude = Number(req.body.latitude);
+    const longitude = Number(req.body.longitude);
+    if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+        !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid restaurant latitude and longitude are required.',
+      });
+    }
+
+    await Restaurant.findByIdAndUpdate(req.user.id, { latitude, longitude });
+    return res.json({
+      success: true,
+      message: 'Restaurant delivery location saved.',
+      latitude,
+      longitude,
+    });
+  })
+);
+
 // ── PATCH /api/restaurant/status ────────────────────────────────────────────
 router.patch(
   '/status',
