@@ -43,7 +43,17 @@ export default function FoodCard({ food }) {
       </div>
       
       <div className="food-card-body">
+        <p className="food-card-restaurant" style={{ margin: '0 0 6px', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 600 }}>
+          <i className="fas fa-store" aria-hidden="true" style={{ marginRight: '6px' }}></i>
+          {food.restaurantId?.restaurantName || 'Restaurant'}
+          {food.restaurantId?.branchName ? <span> · {food.restaurantId.branchName}</span> : null}
+        </p>
         <h3 className="food-card-title">{food.food_name}</h3>
+        <div className="food-card-rating" aria-label={food.ratingCount ? `${Number(food.averageRating || 0).toFixed(1)} out of 5 from ${food.ratingCount} ratings` : 'Not rated yet'} style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: '6px 0 8px', fontSize: '0.82rem' }}>
+          <i className="fas fa-star" aria-hidden="true" style={{ color: '#f5a623' }}></i>
+          <strong>{food.ratingCount ? Number(food.averageRating || 0).toFixed(1) : 'New'}</strong>
+          <span style={{ color: 'var(--text-muted)' }}>({Number(food.ratingCount || 0)} {Number(food.ratingCount || 0) === 1 ? 'rating' : 'ratings'})</span>
+        </div>
         <p className="food-card-desc">{food.description || ''}</p>
         <div className="food-card-footer">
           <div className="food-price">₹{parseFloat(food.price).toFixed(2)}</div>
