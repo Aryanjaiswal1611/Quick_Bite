@@ -35,7 +35,8 @@ export default function OrderHistory() {
 
   const handleSubmitFeedback = async (orderId) => {
     const rating = window.prompt('Rate your experience (1-5 stars):', '5')
-    if (!rating || isNaN(rating) || rating < 1 || rating > 5) return
+    const orderRating = Number(rating)
+    if (rating == null || rating.trim() === '' || !Number.isInteger(orderRating) || orderRating < 1 || orderRating > 5) return
 
     const comment = window.prompt('Any comments?') || ''
     const order = orders.find(item => item._id === orderId)
@@ -59,7 +60,7 @@ export default function OrderHistory() {
     }
 
     try {
-      const data = await feedbackApi.submit({ orderId, rating: parseInt(rating), comment, foodRatings })
+      const data = await feedbackApi.submit({ orderId, rating: orderRating, comment, foodRatings })
       if (data.success) {
         showToast('Thank you for your feedback!', 'success')
         loadOrders()
