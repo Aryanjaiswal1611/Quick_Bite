@@ -128,6 +128,7 @@ export const cartApi = {
 }
 
 export const orderApi = {
+  checkDelivery: (coordinates) => api.post('/orders/check-delivery', coordinates),
   place: (orderData) => api.post('/orders/place', orderData),
   getHistory: () => api.get('/orders/history'),
   getById: (id) => api.get(`/orders/${id}`),
