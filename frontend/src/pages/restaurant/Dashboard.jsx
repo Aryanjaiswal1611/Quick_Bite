@@ -12,6 +12,33 @@ import {
   offStatusUpdate
 } from '../../services/socket'
 
+function resolveOrderImage(imagePath) {
+  if (!imagePath || typeof imagePath !== 'string') return ''
+  if (/^(https?:)?\/\//i.test(imagePath) || imagePath.startsWith('data:')) return imagePath
+  const apiOrigin = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '').replace(/\/$/, '')
+  return apiOrigin ? new URL(imagePath, `${apiOrigin}/`).toString() : imagePath
+}
+
+function OrderItemPhoto({ item }) {
+  const imagePath = item.image || item.food_id?.image || ''
+  const [failed, setFailed] = useState(false)
+  const src = resolveOrderImage(imagePath)
+
+  if (!src || failed) {
+    return <div className="order-item-photo order-item-photo-placeholder" aria-label="Food image unavailable"><i className="fas fa-utensils" /></div>
+  }
+
+  return (
+    <img
+      className="order-item-photo"
+      src={src}
+      alt={item.food_name || 'Ordered food'}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
 export default function RestaurantDashboard() {
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -300,9 +327,10 @@ export default function RestaurantDashboard() {
                   <div className="order-items">
                     {order.items.map((item, idx) => (
                       <div key={idx} className="order-item">
-                        <span>
-                          {item.quantity}x {item.food_name}
-                        </span>
+                        <div className="order-item-description">
+                          <OrderItemPhoto item={item} />
+                          <span>{item.quantity}x {item.food_name}</span>
+                        </div>
                         <span>₹{item.price * item.quantity}</span>
                       </div>
                     ))}
@@ -357,9 +385,10 @@ export default function RestaurantDashboard() {
                   <div className="order-items">
                     {order.items.map((item, idx) => (
                       <div key={idx} className="order-item">
-                        <span>
-                          {item.quantity}x {item.food_name}
-                        </span>
+                        <div className="order-item-description">
+                          <OrderItemPhoto item={item} />
+                          <span>{item.quantity}x {item.food_name}</span>
+                        </div>
                         <span>₹{item.price * item.quantity}</span>
                       </div>
                     ))}
