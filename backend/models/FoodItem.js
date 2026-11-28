@@ -41,6 +41,17 @@ const foodItemSchema = new mongoose.Schema({
     orderCount: {
         type: Number,
         default: 0
+    },
+    averageRating: {
+        type: Number,
+        default: 0,
+        min: 0,
+        max: 5
+    },
+    ratingCount: {
+        type: Number,
+        default: 0,
+        min: 0
     }
 }, { timestamps: true });
 
