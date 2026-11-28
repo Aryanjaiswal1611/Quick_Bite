@@ -176,6 +176,7 @@ router.post(
     const items = cartItems.map((ci) => ({
       food_id: ci.food_id._id,
       food_name: ci.food_id.food_name,
+      image: ci.food_id.image || '',
       price: ci.food_id.price,
       quantity: ci.quantity,
     }));
