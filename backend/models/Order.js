@@ -26,6 +26,10 @@ const orderSchema = new mongoose.Schema({
     delivery_name:    { type: String, required: true },
     delivery_phone:   { type: String, required: true },
     delivery_address: { type: String, required: true },
+    deliveryCoordinates: {
+        latitude: { type: Number, min: -90, max: 90 },
+        longitude: { type: Number, min: -180, max: 180 }
+    },
     payment_method:   { type: String, default: 'Cash on Delivery' },
     paymentDetails: {
         upiId: { type: String, default: '' },
