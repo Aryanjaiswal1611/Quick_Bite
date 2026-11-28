@@ -43,7 +43,14 @@ router.get(
     const foods = await FoodItem.find({
       availability: true,
       ratingCount: { $gt: 0 },
-      averageRating: { $gte: 3 },
+      // Compare the unrounded sum to 3 * count, avoiding a 2.96 average
+      // rounded to 3.0 accidentally crossing the recommendation threshold.
+      $expr: {
+        $gte: [
+          { $ifNull: ['$ratingTotal', { $multiply: ['$averageRating', '$ratingCount'] }] },
+          { $multiply: [3, '$ratingCount'] },
+        ],
+      },
     })
       .populate('restaurantId', 'restaurantName branchName isLoggedIn isActive')
       .sort({ averageRating: -1, orderCount: -1 })
