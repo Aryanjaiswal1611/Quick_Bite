@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { PageHeader, EmptyState } from '../components/UIComponents'
+import { resolveImageUrl } from '../utils/imageUrl'
 
 export default function Cart() {
   const { isAuthenticated } = useAuth()
@@ -66,7 +67,7 @@ export default function Cart() {
                           <td>
                             <div className="cart-item-info">
                               <img
-                                src={item.image}
+                                src={resolveImageUrl(item.image)}
                                 alt={item.food_name}
                                 className="cart-item-img"
                                 onError={handleImageError}
