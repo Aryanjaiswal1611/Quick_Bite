@@ -80,8 +80,12 @@ router.post(
       if (!food) continue;
       const previousCount = Number(food.ratingCount || 0);
       const previousAverage = Number(food.averageRating || 0);
+      // Keep the unrounded sum so the 3-star recommendation cutoff is exact.
+      const previousTotal = Number(food.ratingTotal || (previousAverage * previousCount));
       const nextCount = previousCount + 1;
-      food.averageRating = Number(((previousAverage * previousCount + Number(foodRating.rating)) / nextCount).toFixed(1));
+      const nextTotal = previousTotal + Number(foodRating.rating);
+      food.ratingTotal = nextTotal;
+      food.averageRating = Number((nextTotal / nextCount).toFixed(2));
       food.ratingCount = nextCount;
       await food.save();
     }
