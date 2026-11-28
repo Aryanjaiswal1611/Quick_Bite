@@ -21,6 +21,62 @@ function distanceInKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(boundedA), Math.sqrt(1 - boundedA));
 }
 
+// ── POST /api/orders/check-delivery ────────────────────────────────────────
+// Preflight delivery validation before an online payment is started. The final
+// order endpoint repeats this check to prevent bypassing it.
+router.post(
+  '/check-delivery',
+  ...requireUser,
+  asyncHandler(async (req, res) => {
+    const { deliveryLatitude, deliveryLongitude } = req.body;
+    const customerLatitude = Number(deliveryLatitude);
+    const customerLongitude = Number(deliveryLongitude);
+    if (deliveryLatitude == null || deliveryLatitude === '' ||
+        deliveryLongitude == null || deliveryLongitude === '' ||
+        !Number.isFinite(customerLatitude) || customerLatitude < -90 || customerLatitude > 90 ||
+        !Number.isFinite(customerLongitude) || customerLongitude < -180 || customerLongitude > 180) {
+      return res.status(400).json({ success: false, message: 'A valid delivery location is required.' });
+    }
+
+    const cartItems = await Cart.find({ user_id: req.user.id }).populate('food_id');
+    const validItems = cartItems.filter((item) => item.food_id);
+    if (!validItems.length) {
+      return res.status(400).json({ success: false, message: 'Your cart is empty or its items are unavailable.' });
+    }
+    const restaurantId = validItems[0].food_id.restaurantId;
+    if (validItems.some((item) => String(item.food_id.restaurantId) !== String(restaurantId))) {
+      return res.status(400).json({ success: false, message: 'Please order from one restaurant at a time.' });
+    }
+
+    const restaurant = await Restaurant.findById(restaurantId);
+    if (!restaurant) {
+      return res.status(404).json({ success: false, message: 'Restaurant not found.' });
+    }
+    if (restaurant.latitude == null || restaurant.longitude == null) {
+      return res.status(400).json({ success: false, message: 'This restaurant has not set its delivery location yet.' });
+    }
+
+    const distance = distanceInKm(
+      Number(restaurant.latitude), Number(restaurant.longitude), customerLatitude, customerLongitude
+    );
+    if (distance > DELIVERY_RADIUS_KM) {
+      return res.status(400).json({
+        success: false,
+        message: `Delivery is available only within ${DELIVERY_RADIUS_KM} km. Your location is ${distance.toFixed(1)} km away.`,
+        distanceKm: Number(distance.toFixed(2)),
+        deliveryRadiusKm: DELIVERY_RADIUS_KM,
+      });
+    }
+
+    return res.json({
+      success: true,
+      eligible: true,
+      distanceKm: Number(distance.toFixed(2)),
+      deliveryRadiusKm: DELIVERY_RADIUS_KM,
+    });
+  })
+);
+
 // ── POST /api/orders/place ──────────────────────────────────────────────────
 router.post(
   '/place',
