@@ -20,6 +20,8 @@ export default function RestaurantDashboard() {
   const [partners, setPartners] = useState([])
   const [loading, setLoading] = useState(true)
   const [isActive, setIsActive] = useState(!!restaurant?.isActive)
+  const [location, setLocation] = useState({ latitude: '', longitude: '' })
+  const [locationLoading, setLocationLoading] = useState(false)
 
   const loadOrders = useCallback(async () => {
     try {
@@ -75,6 +77,46 @@ export default function RestaurantDashboard() {
       }
     }
   }, [restaurant, loadOrders, loadPartners, showToast])
+
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      showToast('Location access is not supported by this browser.', 'error')
+      return
+    }
+    setLocationLoading(true)
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocation({ latitude: String(coords.latitude), longitude: String(coords.longitude) })
+        setLocationLoading(false)
+        showToast('Current restaurant location detected.', 'success')
+      },
+      (error) => {
+        setLocationLoading(false)
+        showToast(error.message || 'Could not access current location.', 'error')
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    )
+  }
+
+  const handleSaveLocation = async () => {
+    const latitude = Number(location.latitude)
+    const longitude = Number(location.longitude)
+    if (!location.latitude || !location.longitude || !Number.isFinite(latitude) ||
+        latitude < -90 || latitude > 90 || !Number.isFinite(longitude) ||
+        longitude < -180 || longitude > 180) {
+      showToast('Please detect a valid restaurant location first.', 'error')
+      return
+    }
+    try {
+      const data = await restaurantApi.updateLocation(latitude, longitude)
+      if (data.success) {
+        setRestaurant?.((prev) => (prev ? { ...prev, latitude, longitude } : prev))
+        showToast('Delivery location saved. The 10 km radius will use these coordinates.', 'success')
+      }
+    } catch (error) {
+      showToast(error.message || 'Could not save restaurant location.', 'error')
+    }
+  }
 
   const handleToggleStatus = async () => {
     try {
@@ -181,6 +223,24 @@ export default function RestaurantDashboard() {
             </button>
             <button onClick={handleLogout} className="btn btn-outline">
               <i className="fas fa-sign-out-alt"></i> Logout
+            </button>
+          </div>
+        </div>
+
+        <div className="dashboard-section" style={{ marginBottom: '24px' }}>
+          <h2><i className="fas fa-map-marker-alt"></i> Delivery Area (10 km)</h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '12px' }}>
+            Set your restaurant's exact location so orders outside the 10 km radius can be blocked.
+          </p>
+          <div className="form-row" style={{ alignItems: 'center' }}>
+            <button type="button" onClick={handleUseCurrentLocation} className="btn btn-outline" disabled={locationLoading}>
+              <i className="fas fa-location-arrow"></i> {locationLoading ? 'Detecting…' : 'Use Current Location'}
+            </button>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              {location.latitude && location.longitude ? `Lat ${Number(location.latitude).toFixed(5)}, Lng ${Number(location.longitude).toFixed(5)}` : 'Location not saved in this session'}
+            </span>
+            <button type="button" onClick={handleSaveLocation} className="btn btn-primary">
+              <i className="fas fa-save"></i> Save Location
             </button>
           </div>
         </div>
