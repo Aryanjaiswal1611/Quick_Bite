@@ -73,12 +73,14 @@ export default function OrderHistory() {
 
   const handleRateDriver = async (orderId) => {
     const rating = window.prompt('Rate your delivery driver (1-5 stars):', '5')
-    if (!rating || isNaN(rating) || rating < 1 || rating > 5) return
+    const score = Number(rating)
+    if (rating == null || rating.trim() === '' || !Number.isInteger(score) || score < 1 || score > 5) return
 
     try {
-      const data = await orderApi.rateDelivery(orderId, parseInt(rating))
+      const data = await orderApi.rateDelivery(orderId, score)
       if (data.success) {
         showToast('Driver rated successfully!', 'success')
+        loadOrders()
       } else {
         showToast(data.message || 'Error submitting driver rating', 'error')
       }
@@ -185,13 +187,19 @@ export default function OrderHistory() {
                                     Rate Order
                                   </button>
                                 )}
-                                <button
-                                  onClick={() => handleRateDriver(order._id)}
-                                  className="btn btn-outline"
-                                  style={{ padding: '4px 8px', fontSize: '0.75rem', marginTop: '8px', marginLeft: '4px' }}
-                                >
-                                  Rate Driver
-                                </button>
+                                {order.deliveryRating != null ? (
+                                  <span style={{ color: 'var(--success)', fontWeight: '600', fontSize: '0.75rem', display: 'inline-block', marginTop: '8px', marginLeft: '4px' }}>
+                                    Driver Rated ({order.deliveryRating}/5)
+                                  </span>
+                                ) : (
+                                  <button
+                                    onClick={() => handleRateDriver(order._id)}
+                                    className="btn btn-outline"
+                                    style={{ padding: '4px 8px', fontSize: '0.75rem', marginTop: '8px', marginLeft: '4px' }}
+                                  >
+                                    Rate Driver
+                                  </button>
+                                )}
                               </>
                             ) : (
                               <Link
