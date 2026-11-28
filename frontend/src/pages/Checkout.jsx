@@ -74,6 +74,10 @@ export default function Checkout() {
     setLoading(true)
 
     try {
+      // Check eligibility before creating/capturing an online payment. The order
+      // API repeats the radius check when the order is finally submitted.
+      await orderApi.checkDelivery({ deliveryLatitude, deliveryLongitude })
+
       if (paymentMethod === 'online') {
         const amount = grandTotal
         const createResult = await paymentApi.createOrder(amount)
@@ -169,7 +173,7 @@ export default function Checkout() {
         setLoading(false)
       }
     } catch (err) {
-      setError('Network error. Please try again.')
+      setError(err?.message || 'Could not validate delivery or place your order. Please try again.')
       setLoading(false)
     }
   }
