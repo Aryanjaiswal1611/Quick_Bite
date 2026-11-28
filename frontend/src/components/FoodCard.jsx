@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useCart } from '../context/CartContext'
+import { resolveImageUrl } from '../utils/imageUrl'
 
 export default function FoodCard({ food }) {
   const [isAdding, setIsAdding] = useState(false)
@@ -34,7 +35,7 @@ export default function FoodCard({ food }) {
       
       <div className="food-card-img-wrapper">
         <img
-          src={food.image}
+          src={resolveImageUrl(food.image)}
           alt={food.food_name}
           className="food-card-img"
           onError={handleImageError}
