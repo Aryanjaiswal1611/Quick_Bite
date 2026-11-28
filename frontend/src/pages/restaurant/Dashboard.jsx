@@ -51,6 +51,9 @@ export default function RestaurantDashboard() {
     if (restaurant?.isActive != null) {
       setIsActive(!!restaurant.isActive)
     }
+    if (restaurant?.latitude != null && restaurant?.longitude != null) {
+      setLocation({ latitude: String(restaurant.latitude), longitude: String(restaurant.longitude) })
+    }
   }, [restaurant])
 
   useEffect(() => {
