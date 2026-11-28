@@ -7,7 +7,8 @@
     "start": "node app.js",
     "dev": "nodemon app.js",
     "seed": "node seeders/seed.js",
-    "lint": "eslint . --ext js --ignore-pattern node_modules"
+    "lint": "eslint . --ext js --ignore-pattern node_modules",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
