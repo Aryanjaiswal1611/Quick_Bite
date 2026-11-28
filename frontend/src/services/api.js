@@ -86,7 +86,12 @@ async function request(method, endpoint, body = null) {
         ? `Production request failed. Ensure VITE_API_URL is set correctly.`
         : `Request to ${BASE_URL}${endpoint} failed`
     }
-    throw new ApiError(err.message || detail, {
+    // Prefer the actionable hint over the browser's unhelpful "Failed to fetch"
+    // message, especially when the production API URL or CORS setup is incorrect.
+    const message = err.name === 'TypeError' && err.message === 'Failed to fetch'
+      ? detail
+      : (err.message || detail)
+    throw new ApiError(message, {
       status: 0
     })
   }
