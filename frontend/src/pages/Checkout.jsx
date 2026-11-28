@@ -17,7 +17,9 @@ export default function Checkout() {
   const [formData, setFormData] = useState({
     delivery_name: '',
     delivery_phone: '',
-    delivery_address: ''
+    delivery_address: '',
+    deliveryLatitude: '',
+    deliveryLongitude: ''
   })
   const [error, setError] = useState('')
 
@@ -38,12 +40,34 @@ export default function Checkout() {
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
+  const handleUseDeliveryLocation = () => {
+    if (!navigator.geolocation) {
+      setError('Location access is not supported by this browser. Enter your coordinates manually.')
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setFormData(prev => ({ ...prev, deliveryLatitude: String(coords.latitude), deliveryLongitude: String(coords.longitude) }))
+        setError('')
+      },
+      (geoError) => setError(geoError.message || 'Could not detect delivery location.'),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    )
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
 
     if (!formData.delivery_name || !formData.delivery_phone || !formData.delivery_address) {
       setError('All delivery fields are required.')
+      return
+    }
+
+    const deliveryLatitude = Number(formData.deliveryLatitude)
+    const deliveryLongitude = Number(formData.deliveryLongitude)
+    if (!formData.deliveryLatitude || !formData.deliveryLongitude || !Number.isFinite(deliveryLatitude) || deliveryLatitude < -90 || deliveryLatitude > 90 || !Number.isFinite(deliveryLongitude) || deliveryLongitude < -180 || deliveryLongitude > 180) {
+      setError('Please use your delivery location or enter valid latitude and longitude. Orders are limited to 10 km from the restaurant.')
       return
     }
 
@@ -219,6 +243,24 @@ export default function Checkout() {
                       onChange={handleChange}
                     />
                   </div>
+                </div>
+
+                <div className="checkout-card">
+                  <h3><i className="fas fa-map-marker-alt"></i> Delivery location (10 km limit)</h3>
+                  <button type="button" className="btn btn-outline" onClick={handleUseDeliveryLocation} style={{ marginBottom: '12px' }}>
+                    <i className="fas fa-location-arrow"></i> Use My Current Delivery Location
+                  </button>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label htmlFor="deliveryLatitude" className="form-label">Latitude</label>
+                      <input id="deliveryLatitude" name="deliveryLatitude" type="number" step="any" className="form-control" value={formData.deliveryLatitude} onChange={handleChange} placeholder="e.g. 27.4924" required />
+                    </div>
+                    <div className="form-group">
+                      <label htmlFor="deliveryLongitude" className="form-label">Longitude</label>
+                      <input id="deliveryLongitude" name="deliveryLongitude" type="number" step="any" className="form-control" value={formData.deliveryLongitude} onChange={handleChange} placeholder="e.g. 77.6737" required />
+                    </div>
+                  </div>
+                  <small style={{ color: 'var(--text-muted)' }}>Detect your location while at the delivery address, or enter its coordinates.</small>
                 </div>
 
                 <div className="checkout-card">
