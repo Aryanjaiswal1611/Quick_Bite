@@ -199,6 +199,7 @@ router.get(
     const orders = await Order.find({ restaurantId: req.user.id })
       .populate('userId', 'name email phone')
       .populate('delivery_partner_id', 'name phone vehicle_type')
+      .populate('items.food_id', 'image')
       .sort({ createdAt: -1 });
     return res.json({ success: true, orders });
   })
