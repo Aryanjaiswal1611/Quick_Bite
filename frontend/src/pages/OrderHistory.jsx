@@ -38,9 +38,28 @@ export default function OrderHistory() {
     if (!rating || isNaN(rating) || rating < 1 || rating > 5) return
 
     const comment = window.prompt('Any comments?') || ''
+    const order = orders.find(item => item._id === orderId)
+    const foodRatings = []
+
+    // Let customers rate each dish separately so ratings reflect food quality,
+    // not only the overall delivery experience.
+    for (const item of order?.items || []) {
+      if (!item.food_id) continue
+      const foodRating = window.prompt(
+        `Rate ${item.food_name} (1-5 stars). Leave blank to skip:`,
+        '5'
+      )
+      if (foodRating == null || foodRating.trim() === '') continue
+      const score = Number(foodRating)
+      if (!Number.isInteger(score) || score < 1 || score > 5) {
+        showToast(`Invalid rating for ${item.food_name}; skipped.`, 'info')
+        continue
+      }
+      foodRatings.push({ foodId: item.food_id, rating: score })
+    }
 
     try {
-      const data = await feedbackApi.submit({ orderId, rating: parseInt(rating), comment })
+      const data = await feedbackApi.submit({ orderId, rating: parseInt(rating), comment, foodRatings })
       if (data.success) {
         showToast('Thank you for your feedback!', 'success')
         loadOrders()
